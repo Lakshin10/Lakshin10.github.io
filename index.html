@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lakshin Nagpal</title>
+<meta name="description" content="Computer vision and 3D. M.S. student in Computer Science at NYU. Projects you can play with in the browser.">
+<link rel="canonical" href="https://lakshin10.github.io/">
+<meta property="og:title" content="Lakshin Nagpal">
+<meta property="og:description" content="Computer vision and 3D. M.S. student in Computer Science at NYU. Projects you can play with in the browser.">
+<meta property="og:image" content="https://lakshin10.github.io/assets/share.jpg">
+<meta property="og:url" content="https://lakshin10.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e4e8e7">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script type="module" src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><nav aria-label="Main"><a href="#projects">Projects</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav></div></header>
+<main id="main">
+<div class="hero">
+<div class="room"><canvas aria-label="A 3D room with a mirror. Five objects stand in front of it, one for each project." role="img"></canvas><img src="assets/room.webp" alt="">
+<div class="tags"><a href="#restage" data-id="restage">ReStage</a><a href="#f1" data-id="f1">F1 localization</a><a href="#nycguessr" data-id="nycguessr">NYCGuessr</a><a href="#neurons" data-id="neurons">Neuron matching</a><a href="#penalty" data-id="penalty">Penalty prediction</a></div></div>
+<div class="wrap hero-in">
+<h1>Lakshin Nagpal</h1>
+<p>I work on computer vision, mostly in 3D: how a machine works out the shape of a place from pictures. My research is about mirrors. They show a room that isn’t there, and 3D models often believe it.</p>
+<div class="links"><a class="btn main" href="#projects">See the projects</a><a class="btn" href="https://github.com/Lakshin10">GitHub</a><a class="btn" href="https://www.linkedin.com/in/lakshin-nagpal/">LinkedIn</a></div>
+<div class="mirror-ctl">
+<p>The card on the floor has a message on it. You can only read it in the mirror.</p>
+<label>Turn the mirror <input class="turn" type="range" min="-20" max="20" step="0.5" value="-3"></label>
+<button class="btn paths" type="button" aria-pressed="false">Show the light paths</button>
+<p class="paths-note" hidden style="margin-top:12px"><span class="dot"></span> the way light really travels. <span class="dot v"></span> where your eye thinks it came from: a second room behind the glass.</p>
+</div>
+</div>
+<div class="wrap under"><div class="mirror-ctl">
+<p>The card on the floor has a message on it. You can only read it in the mirror.</p>
+<label>Turn the mirror <input class="turn" type="range" min="-20" max="20" step="0.5" value="-3"></label>
+<button class="btn paths" type="button" aria-pressed="false">Show the light paths</button>
+<p class="paths-note" hidden style="margin-top:12px"><span class="dot"></span> the way light really travels. <span class="dot v"></span> where your eye thinks it came from: a second room behind the glass.</p>
+</div></div>
+</div>
+
+<section id="about"><div class="wrap">
+<h2>About</h2>
+<div class="about"><div>
+<p>I’m a master’s student in Computer Science at NYU. Before that I did a dual degree at BITS Pilani, Goa, in mathematics and in electronics and communication engineering.</p>
+<p>From May 2025 to August 2026 I was a research intern at the Vision and AI Lab at the Indian Institute of Science, with Prof. R. Venkatesh Babu and Ankit Dhiman. I studied how reflections confuse models that rebuild 3D scenes from photos, and how to generate reflections that fit the scene they are in. My first-author paper on this is under review, so I’ll add it here once it’s public.</p>
+<p>At NYU I’ve been building things that have to work outside a paper: an AR app that runs on a mid-range phone, and models that find cars, streets, cells and penalty kicks.</p>
+</div>
+<dl><dt>Studying</dt><dd>M.S. in Computer Science, NYU, until May 2028</dd><dt>Based in</dt><dd>New York</dd><dt>Works with</dt><dd>PyTorch, OpenCV, Hugging Face, diffusion models and LoRA, Unity and AR Foundation, Python, C++ and C#</dd><dt>Email</dt><dd><a data-mail="show" href="#contact">ln2614 at nyu.edu</a></dd></dl></div>
+</div></section>
+
+<section id="projects"><div class="wrap">
+<h2>Projects you can play with</h2>
+<p style="max-width:62ch;margin-bottom:44px">Each one has a small working version of its main idea. The full story, with results and what failed, is one click away.</p>
+<article class="proj" id="restage">
+<div class="proj-h"><h3><a href="projects/restage/">ReStage: redesign an empty room with your phone</a></h3><p>Point a phone at an empty room, trace its corners, then repaint the walls and furnish it at real size. No LiDAR needed.</p></div>
+<div class="demo" data-demo="restage"></div>
+<p class="cap">Drag the furniture, or press “Furnish the room” to watch it arrange itself. This is a smaller version of the app’s own method: score the room, then improve it step by step.</p>
+<div class="proj-f"><p><b>Result:</b> Every one of 27 automatic layouts passed all hard rules, against none of 900 random ones. A corner checked after a 6.8 m walk was 3.9 cm off.</p><span><a href="projects/restage/">How it works</a><a href="https://github.com/Lakshin10/restage-ar">Code</a></span></div>
+</article>
+<article class="proj" id="f1">
+<div class="proj-h"><h3><a href="projects/f1/">Finding a Formula 1 car from its onboard video</a></h3><p>Given 5 to 15 seconds of onboard video, work out which circuit it is, where on the lap the car is, and the path it drove.</p></div>
+<div class="demo" data-demo="f1"></div>
+<p class="cap">Hold the button to accelerate. The white dots are the speed worked out from the engine note alone, the same clue our model learned to use. The sound here is synthetic.</p>
+<div class="proj-f"><p><b>Result:</b> 0.899 on the private leaderboard, up from 0.028 for a classical baseline. Adding engine sound nearly halved the distance error.</p><span><a href="projects/f1/">How it works</a><a href="https://github.com/Lakshin10/f1-onboard-localization">Code</a></span></div>
+</article>
+<article class="proj" id="nycguessr">
+<div class="proj-h"><h3><a href="projects/nycguessr/">NYCGuessr: where in New York is this?</a></h3><p>Four street photos, facing north, east, south and west. Predict the borough and the exact spot.</p></div>
+<div class="demo" data-demo="nycguessr"></div>
+<p class="cap">The model finds 20 places that look like the photo and combines them. Move the slider to add look-alikes from the wrong side of the city, and see when the answer breaks.</p>
+<div class="proj-f"><p><b>Result:</b> Median error of 430 m and mean error of 1.78 km on 2,373 held-out places. A few look-alike streets cause most of the error.</p><span><a href="projects/nycguessr/">How it works</a><a href="https://github.com/Lakshin10/nycguessr-geolocation">Code</a></span></div>
+</article>
+<article class="proj" id="neurons">
+<div class="proj-h"><h3><a href="projects/neurons/">Finding the same neurons in living and sliced brain tissue</a></h3><p>One image shows a living mouse brain. The other shows a thin stained slice of the same brain. Find the cells that are the same.</p></div>
+<div class="demo" data-demo="neurons"></div>
+<p class="cap">Drag and rotate the blue cells until they land on the orange ones, or let the vote find it. Every pair of cells votes for a position, and only the true alignment makes the votes pile up.</p>
+<div class="proj-f"><p><b>Result:</b> The public score rose from 0.239 to 0.452 once we stopped comparing how cells look and started comparing where they sit.</p><span><a href="projects/neurons/">How it works</a><a href="https://github.com/Lakshin10/neuron-segmentation-matching">Code</a></span></div>
+</article>
+<article class="proj" id="penalty">
+<div class="proj-h"><h3><a href="projects/penalty/">Predicting a penalty before the ball is struck</a></h3><p>The video stops just before the foot meets the ball. Predict which way the kick goes and which way the keeper moves.</p></div>
+<div class="demo" data-demo="penalty"></div>
+<p class="cap">A cartoon version of the task. Watch the run-up, then guess from the body. The real clips are TV footage that I can’t republish.</p>
+<div class="proj-f"><p><b>Result:</b> Public score of 0.776, against a course baseline of 0.523. The biggest gain came from picking the right two people in the frame.</p><span><a href="projects/penalty/">How it works</a><a href="https://github.com/Lakshin10/penalty-kick-prediction">Code</a></span></div>
+</article>
+</div></section>
+
+<section id="experience" style="padding-top:0"><div class="wrap">
+<h2>Experience</h2>
+<ul class="time">
+<li><span>May 2025 to Aug 2026</span><div><h3>Research Intern, Vision and AI Lab, Indian Institute of Science</h3><p>Worked on 3D reconstruction and image generation for scenes with mirrors. Trained large reconstruction and diffusion models on A100 and H200 GPUs with over 200,000 synthetic images.</p></div></li>
+<li><span>Jun to Jul 2024</span><div><h3>Intern, Data Modernisation, Niveus Solutions</h3><p>Helped build a chatbot that compares cars across brands from a vehicle database, and cleaned and merged the data behind it.</p></div></li>
+<li><span>2026 to 2028</span><div><h3>M.S. in Computer Science, New York University</h3></div></li>
+<li><span>Graduated May 2026</span><div><h3>M.Sc. in Mathematics and B.E. in Electronics and Communication Engineering, BITS Pilani, Goa</h3></div></li>
+</ul>
+<div class="two" style="margin-top:44px"><div><h3>Earlier projects</h3><ul><li><b>Infectious disease modelling.</b> Estimated the key parameters of disease models with physics-informed neural networks (2024).</li><li><b>The mathematics of deep networks.</b> A study of the real analysis behind deep learning (2024 to 2025).</li></ul></div>
+<div><h3>Outside the lab</h3><ul><li><b>Searock Head, BITS Pilani Goa.</b> Led a team of over 100 for the college festivals Waves and Spree, and ran a rock band competition across eight Indian cities.</li><li><b>Volunteering.</b> Co-organised a sports day for students with disabilities, and joined a beach clean-up in Mumbai.</li></ul></div></div>
+</div></section>
+
+<section id="contact"><div class="wrap">
+<h2>Get in touch</h2>
+<p style="font-size:21px;max-width:44ch">If you work on 3D vision, AR or anything with mirrors in it, I’d like to hear from you.</p>
+<div class="links"><a class="btn main" data-mail="link" href="#contact">Email me</a><a class="btn" href="https://www.linkedin.com/in/lakshin-nagpal/">LinkedIn</a><a class="btn" href="https://github.com/Lakshin10">GitHub</a></div>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Lakshin Nagpal, New York</span><span>The demos run in your browser on made-up data. <a href="https://github.com/Lakshin10/Lakshin10.github.io">Source of this site</a></span></div></footer>
+</body>
+</html>
