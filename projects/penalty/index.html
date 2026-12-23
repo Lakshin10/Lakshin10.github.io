@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting a penalty before the ball is struck | Lakshin Nagpal</title>
+<meta name="description" content="The video stops just before the foot meets the ball. Predict which way the kick goes and which way the keeper moves.">
+<link rel="canonical" href="https://lakshin10.github.io/projects/penalty/">
+<meta property="og:title" content="Predicting a penalty before the ball is struck | Lakshin Nagpal">
+<meta property="og:description" content="The video stops just before the foot meets the ball. Predict which way the kick goes and which way the keeper moves.">
+<meta property="og:image" content="https://lakshin10.github.io/assets/share.jpg">
+<meta property="og:url" content="https://lakshin10.github.io/projects/penalty/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e4e8e7">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top flow"><div class="wrap"><a href="../../">Lakshin Nagpal</a><nav aria-label="Main"><a href="../../#projects">Projects</a><a href="../../#about">About</a><a href="../../#experience">Experience</a><a href="../../#contact">Contact</a></nav></div></header>
+<main id="main"><div class="wrap art">
+<h1>Predicting a penalty before the ball is struck</h1>
+<p class="lead">Goalkeepers read the kicker’s body to pick a side. We asked how much of that a model can read from a few frames of TV footage.</p>
+<dl class="facts"><div><dt>Course</dt><dd>Computer Vision, NYU (Kaggle)</dd></div><div><dt>When</dt><dd>November 2026</dd></div><div><dt>Team</dt><dd><a href="https://achintk27.github.io/portfolio/">Achint Kiran</a> and me</dd></div><div><dt>Public score</dt><dd>0.77611</dd></div></dl>
+<p style="margin-bottom:34px"><a class="btn main" href="https://github.com/Lakshin10/penalty-kick-prediction">Code on GitHub</a></p>
+<div class="demo" data-demo="penalty"></div>
+<p class="cap">A cartoon version of the task. Watch the run-up, then guess from the body. The real clips are TV footage that I can’t republish.</p>
+<div class="body">
+<h2>The problem</h2>
+<p>There are 1,300 labelled clips and 900 to predict. Players are small, the camera moves, and the ball is still on the spot, so the signal has to come from the body. The score is 70% kick direction and 30% keeper direction.</p>
+<h2>How it works</h2>
+<ol>
+<li><b>Find people.</b> YOLO11x runs on the last second of each clip.</li>
+<li><b>Find the right two.</b> A second detector, trained on clicks marking the kicker and keeper, is combined with the pitch lines to pick them out. Optical flow follows them.</li>
+<li><b>Read the body.</b> 133 body points at 13 moments over the last 0.6 seconds, mirrored so every kick faces the same way.</li>
+<li><b>Predict.</b> Four gradient-boosting models vote with equal weight.</li>
+</ol>
+<p>Clips from one source video never appear in both training and validation, so the scores don’t benefit from recognising the match.</p>
+<h2>Results</h2>
+<div class="tbl"><table>
+<thead><tr><th>Version</th><th class="n">Cross-validation</th><th class="n">Public score</th></tr></thead>
+<tbody>
+<tr><td>First way of picking players</td><td class="n">0.739</td><td class="n">0.755</td></tr>
+<tr><td>Better detection and tracking</td><td class="n">0.750</td><td class="n">0.772</td></tr>
+<tr><td>Same pipeline, reproduced on a Mac</td><td class="n">0.754</td><td class="n"><b>0.776</b></td></tr>
+</tbody></table></div>
+<p>The big gain came from picking the right two people, not from a new model. In matches the detector had never seen, it found both players 96.3% of the time, up from 91.5%. On the 104 clips where the choice of players changed, the score rose from 0.577 to 0.667.</p>
+<h2>What did not work</h2>
+<p>We set the rule before looking at results. An idea is kept only if it gains at least 0.003 on average <em>and</em> improves on every random split. None passed.</p>
+<div class="gain" style="--z:28.3%;--t:84.9%">
+<div><span>Five extra boosting models</span><i style="--v:86.8%"></i><b>+0.0031</b></div>
+<div><span>Networks on the pose sequence</span><i style="--v:79.2%"></i><b>+0.0027</b></div>
+<div><span>Ball position near the feet</span><i style="--v:60.4%"></i><b>+0.0017</b></div>
+<div><span>Positions in metres on the pitch</span><i style="--v:56.6%"></i><b>+0.0015</b></div>
+<div><span>Shoulder and hip alignment angles</span><i style="--v:52.8%"></i><b>+0.0013</b></div>
+<div><span>The whole run-up</span><i style="--v:39.6%"></i><b>+0.0006</b></div>
+<div><span>V-JEPA 2 video features</span><i style="--v:37.7%"></i><b>+0.0005</b></div>
+<div><span>Separate model for middle kicks</span><i style="--v:20.8%"></i><b>−0.0004</b></div>
+<div><span>DINOv2 image features</span><i style="--v:18.9%"></i><b>−0.0005</b></div>
+</div>
+<p class="cap">Average change in cross-validation score. Dark line: no change. Red line: the 0.003 we required. The first idea crosses it on average but got worse on one split.</p>
+<p>The run-up on its own predicts the kick 48% of the time, against 43% for always guessing the most common side. The useful signal is in the last fraction of a second.</p>
+<h2>What I learned</h2>
+<ul>
+<li><b>Fix the input before the model.</b> One mix-up between kicker and keeper spoils everything after it.</li>
+<li><b>Decide what counts as better in advance.</b> Several ideas looked good on one split and vanished on the next.</li>
+</ul>
+<h2>Who did what</h2>
+<p>I built the pipeline: detection, picking and tracking the players, body features, the models and the cluster experiments. Achint reproduced it on macOS, which gave our best score, and ran the later alignment, DINOv2 and V-JEPA 2 experiments.</p>
+<h2>Credits</h2>
+<p>Ultralytics YOLO11, RTMW pose models, NBJW pitch calibration, DINOv2 and V-JEPA 2. AI assistants helped with code, experiment design and drafting.</p>
+</div>
+<div class="next"><a href="../../#projects">All projects</a><a href="../restage/">Next: ReStage: redesign an empty room with your phone</a></div>
+</div></main>
+<footer><div class="wrap"><span>Lakshin Nagpal, New York</span><span>The demos run in your browser on made-up data. <a href="https://github.com/Lakshin10/Lakshin10.github.io">Source of this site</a></span></div></footer>
+</body>
+</html>
