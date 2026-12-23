@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYCGuessr: where in New York is this? | Lakshin Nagpal</title>
+<meta name="description" content="Four street photos, facing north, east, south and west. Predict the borough and the exact spot.">
+<link rel="canonical" href="https://lakshin10.github.io/projects/nycguessr/">
+<meta property="og:title" content="NYCGuessr: where in New York is this? | Lakshin Nagpal">
+<meta property="og:description" content="Four street photos, facing north, east, south and west. Predict the borough and the exact spot.">
+<meta property="og:image" content="https://lakshin10.github.io/assets/share.jpg">
+<meta property="og:url" content="https://lakshin10.github.io/projects/nycguessr/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e4e8e7">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top flow"><div class="wrap"><a href="../../">Lakshin Nagpal</a><nav aria-label="Main"><a href="../../#projects">Projects</a><a href="../../#about">About</a><a href="../../#experience">Experience</a><a href="../../#contact">Contact</a></nav></div></header>
+<main id="main"><div class="wrap art">
+<h1>NYCGuessr: where in New York is this?</h1>
+<p class="lead">A quiet street in Queens can look just like one in Staten Island, 40 km away. We treated the task as search: find the photos that look most alike and use where they were taken.</p>
+<dl class="facts"><div><dt>Course</dt><dd>Computer Vision, NYU (Kaggle)</dd></div><div><dt>When</dt><dd>November 2026</dd></div><div><dt>Team</dt><dd><a href="https://achintk27.github.io/portfolio/">Achint Kiran</a> and me</dd></div><div><dt>Public score</dt><dd>0.73132</dd></div></dl>
+<p style="margin-bottom:34px"><a class="btn main" href="https://github.com/Lakshin10/nycguessr-geolocation">Code on GitHub</a></p>
+<div class="demo" data-demo="nycguessr"></div>
+<p class="cap">The model finds 20 places that look like the photo and combines them. Move the slider to add look-alikes from the wrong side of the city, and see when the answer breaks.</p>
+<div class="body">
+<h2>How it works</h2>
+<ol>
+<li><b>Fine-tune three different models.</b> MegaLoc, StreetCLIP and DINOv3 learn to place photos from nearby streets close together.</li>
+<li><b>Combine them.</b> They fail on different places, so together they beat any one of them.</li>
+<li><b>Learn from the test photos.</b> The 60% most confident predictions become extra training labels, which the course staff allowed.</li>
+<li><b>Turn 20 matches into one point.</b> A weighted geometric median ignores a few far-off matches, and a weighted vote picks the borough.</li>
+</ol>
+<figure class="wide"><a href="../../assets/nyc-pipeline.webp"><img src="../../assets/nyc-pipeline.webp" alt="Pipeline from four photos to a location and borough" loading="lazy"></a>
+<figcaption>The final pipeline. Each model shown is the average of three training runs.</figcaption></figure>
+<h2>Results</h2>
+<h3>Mean error on held-out places</h3>
+<div class="bars">
+<div><span>Best pretrained model</span><i style="--v:1.000"></i><b>5.59 km</b></div>
+<div><span>Fine-tuned</span><i style="--v:0.415"></i><b>2.32 km</b></div>
+<div><span>With labels from the test photos</span><i style="--v:0.394"></i><b>2.20 km</b></div>
+<div class="top-v"><span>Three model families combined</span><i style="--v:0.318"></i><b>1.78 km</b></div>
+</div>
+<figure class="wide"><a href="../../assets/nyc-finetune.webp"><img src="../../assets/nyc-finetune.webp" alt="Error of four models before and after fine-tuning" loading="lazy"></a>
+<figcaption>Fine-tuning helped most where the model started furthest from the task. DINOv3 improved by 4.6 km.</figcaption></figure>
+<h3>What limits it</h3>
+<p>8.8% of places are more than 5 km off, and they cause 60% of the total error. The right place is usually found: it is among the top 20 matches for 95.4% of photos. The model just doesn’t always pick it. Perfect picking would cut the mean error to 0.35 km.</p>
+<figure class="wide"><a href="../../assets/nyc-errors.webp"><img src="../../assets/nyc-errors.webp" alt="Share of places and share of error in each error band" loading="lazy"></a>
+<figcaption>Under 9% of places cause 60% of the error.</figcaption></figure>
+<h3>Why different models matter</h3>
+<p>Two training runs of the same model share 83% of their far misses, so averaging them adds little. StreetCLIP and DINOv3 share only 51%.</p>
+<h2>What did not work</h2>
+<p>“Honest” means tuned on half of the held-out places and scored on the other half.</p>
+<div class="tbl"><table>
+<thead><tr><th>Idea</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Re-ranking the matches</td><td>No gain</td></tr>
+<tr><td>A learned chooser</td><td>−0.0005</td></tr>
+<tr><td>Qwen3-VL-8B as a borough adviser</td><td>26% right on the hardest places, against 79.5% for ours</td></tr>
+<tr><td>The same model, fine-tuned</td><td>72.9% right on boroughs, against 92.7% for ours</td></tr>
+<tr><td>InternVL3.5 and Gemma 3</td><td>54% to 67% right on boroughs</td></tr>
+<tr><td>Matching each direction separately</td><td>−0.005 (honest)</td></tr>
+<tr><td>SuperPoint geometric check</td><td>−0.012 (honest)</td></tr>
+<tr><td>LightGlue geometric check</td><td>−0.006 (honest)</td></tr>
+</tbody></table></div>
+<p>Geometric checks fail for a simple reason. The nearest training photo is usually about 100 m away and shows different buildings, while repeated New York architecture gives look-alikes plenty to match.</p>
+<figure class="wide"><a href="../../assets/nyc-scores.webp"><img src="../../assets/nyc-scores.webp" alt="Public score rising from 0.673 to 0.731 over six submissions" loading="lazy"></a>
+<figcaption>Public score over six submissions.</figcaption></figure>
+<h2>Who did what</h2>
+<p>I built the search pipeline and evaluation, fine-tuned the models, and did the combining, the extra labels, the re-ranking and geometric checks, and the error analysis. Achint ran all the vision-language model experiments.</p>
+<h2>Credits</h2>
+<p>MegaLoc (Berton and Masone, 2025), StreetCLIP (Haas et al., 2023) and DINOv3 (Siméoni et al., 2025). Claude helped write code, read logs and draft the write-up. We made the decisions and ran every job.</p>
+</div>
+<div class="next"><a href="../../#projects">All projects</a><a href="../neurons/">Next: Finding the same neurons in living and sliced brain tissue</a></div>
+</div></main>
+<footer><div class="wrap"><span>Lakshin Nagpal, New York</span><span>The demos run in your browser on made-up data. <a href="https://github.com/Lakshin10/Lakshin10.github.io">Source of this site</a></span></div></footer>
+</body>
+</html>
