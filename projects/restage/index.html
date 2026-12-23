@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReStage: redesign an empty room with your phone | Lakshin Nagpal</title>
+<meta name="description" content="Point a phone at an empty room, trace its corners, then repaint the walls and furnish it at real size. No LiDAR needed.">
+<link rel="canonical" href="https://lakshin10.github.io/projects/restage/">
+<meta property="og:title" content="ReStage: redesign an empty room with your phone | Lakshin Nagpal">
+<meta property="og:description" content="Point a phone at an empty room, trace its corners, then repaint the walls and furnish it at real size. No LiDAR needed.">
+<meta property="og:image" content="https://lakshin10.github.io/assets/share.jpg">
+<meta property="og:url" content="https://lakshin10.github.io/projects/restage/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e4e8e7">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top flow"><div class="wrap"><a href="../../">Lakshin Nagpal</a><nav aria-label="Main"><a href="../../#projects">Projects</a><a href="../../#about">About</a><a href="../../#experience">Experience</a><a href="../../#contact">Contact</a></nav></div></header>
+<main id="main"><div class="wrap art">
+<h1>ReStage: redesign an empty room with your phone</h1>
+<p class="lead">Furnishing an empty flat means guessing. ReStage puts the redesign in the room itself, at true scale, on an ordinary phone.</p>
+<dl class="facts"><div><dt>Course</dt><dd>Virtual and Augmented Reality, NYU</dd></div><div><dt>When</dt><dd>December 2026</dd></div><div><dt>Built with</dt><dd>Unity 6, AR Foundation, C#</dd></div><div><dt>Runs on</dt><dd>Android and iPhone</dd></div></dl>
+<p style="margin-bottom:34px"><a class="btn main" href="https://github.com/Lakshin10/restage-ar">Code on GitHub</a></p>
+<div class="demo" data-demo="restage"></div>
+<p class="cap">Drag the furniture, or press “Furnish the room” to watch it arrange itself. This is a smaller version of the app’s own method: score the room, then improve it step by step.</p>
+<div class="body">
+<figure class="wide"><a href="../../assets/restage-walkthrough.webp"><img class="photo" src="../../assets/restage-walkthrough.webp" alt="Six phone screens from the app: finding the floor, tracing corners, measuring a door, placing a table, checking a chair, repainting walls" loading="lazy"></a>
+<figcaption>One session on a moto g 5G: find the floor, trace the room, measure a door, place a table, check a chair’s clearance, repaint the walls.</figcaption></figure>
+<h2>The problem</h2>
+<p>Furniture apps place one object at a time and never check if the room still works. Room scanners need a LiDAR sensor, and research systems need a headset. I wanted the whole job, from capture to layout, on a mid-range phone.</p>
+<h2>How it works</h2>
+<ol>
+<li><b>Tap the corners.</b> Phones find floors reliably but struggle with plain walls, so you aim at each floor corner and tap. Far or shallow taps are refused, because a tiny tilt of the phone would move them a long way.</li>
+<li><b>Keep the room still.</b> The phone keeps correcting its position, which makes virtual walls jump. The room follows those corrections smoothly, and its floor height shifts by at most 5 cm at a time.</li>
+<li><b>Repaint with the real light.</b> Each pixel’s brightness is compared with the median brightness of its wall, and the new colour is multiplied by that ratio. Window light and soft shadows carry over.</li>
+<li><b>Check the rules.</b> Pieces turn red, orange or green as you move them, and a message says what is wrong.</li>
+<li><b>Furnish.</b> The same rules become a cost. Simulated annealing lowers it with 2,500 moves per piece until the room works.</li>
+</ol>
+<figure class="wide"><a href="../../assets/restage-system.webp"><img src="../../assets/restage-system.webp" alt="Diagram of the app from AR session to rendering" loading="lazy"></a>
+<figcaption>The layout logic is plain C# with no Unity code in it, so it can be tested on its own and can run in the background.</figcaption></figure>
+<figure class="wide"><a href="../../assets/restage-repaint.webp"><img class="photo" src="../../assets/restage-repaint.webp" alt="Two views of a room: a white wall with a virtual wooden floor, and the same wall repainted" loading="lazy"></a>
+<figcaption>Left: the real white wall with a virtual floor. Right: the same place repainted. People get painted over too, because the app does not detect them.</figcaption></figure>
+<h2>Results</h2>
+<h3>Rule violations per layout</h3>
+<p>Three rooms in three styles. Random placement was tried 900 times, the solver 27 times.</p>
+<div class="tbl"><table>
+<thead><tr><th>Rule</th><th class="n">Random</th><th class="n">Solver</th></tr></thead>
+<tbody>
+<tr><td>Pieces overlap</td><td class="n">2.43</td><td class="n">0</td></tr>
+<tr><td>Outside the room</td><td class="n">2.62</td><td class="n">0</td></tr>
+<tr><td>Blocks a door</td><td class="n">1.58</td><td class="n">0</td></tr>
+<tr><td>Cannot be reached</td><td class="n">1.82</td><td class="n">0</td></tr>
+<tr><td><b>Layouts with none of these</b></td><td class="n"><b>0 of 900</b></td><td class="n"><b>27 of 27</b></td></tr>
+</tbody></table></div>
+<figure class="wide"><a href="../../assets/restage-layouts.webp"><img src="../../assets/restage-layouts.webp" alt="Top views of a three-room flat furnished in three styles" loading="lazy"></a>
+<figcaption>Layouts found by the solver. Red patches are door zones and blue lines are windows.</figcaption></figure>
+<h3>Speed and accuracy</h3>
+<div class="tbl"><table>
+<thead><tr><th>Measurement</th><th class="n">Result</th></tr></thead>
+<tbody>
+<tr><td>Frame rate while editing, moto g 5G</td><td class="n">23.6 to 30 fps</td></tr>
+<tr><td>Switching style</td><td class="n">3 ms</td></tr>
+<tr><td>Corner error after walking 6.8 m (one measurement)</td><td class="n">3.9 cm</td></tr>
+<tr><td>Solving a room on a desktop</td><td class="n">158 ms median</td></tr>
+<tr><td>Solving a room on the phone</td><td class="n">up to 106 s, in the background</td></tr>
+</tbody></table></div>
+<p>Five people tried the app in an informal study and were satisfied with it. I did not run a controlled study.</p>
+<h2>What I learned</h2>
+<ul>
+<li><b>Most of the work was keeping things in place, not drawing them.</b> Position updates, flickering planes and floor offsets each moved the room, and each needed its own fix.</li>
+<li><b>Rules need people.</b> My first checker treated every rule as strict. It flagged a chair pushed under a table as unreachable, which is correct and annoying.</li>
+</ul>
+<h2>Limits</h2>
+<p>It is meant for empty rooms. Tracking gets worse in rooms larger than about 5 × 5 m, and automatic furnishing is slow on a mid-range phone.</p>
+<h2>Credits</h2>
+<p>The layout method builds on Merrell et al. and Yu et al. (both SIGGRAPH 2011), and the repainting on real-time intrinsic decomposition (Meka et al., 2016). Claude helped with code, debugging and drafting.</p>
+</div>
+<div class="next"><a href="../../#projects">All projects</a><a href="../f1/">Next: Finding a Formula 1 car from its onboard video</a></div>
+</div></main>
+<footer><div class="wrap"><span>Lakshin Nagpal, New York</span><span>The demos run in your browser on made-up data. <a href="https://github.com/Lakshin10/Lakshin10.github.io">Source of this site</a></span></div></footer>
+</body>
+</html>
