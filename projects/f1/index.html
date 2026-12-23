@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding a Formula 1 car from its onboard video | Lakshin Nagpal</title>
+<meta name="description" content="Given 5 to 15 seconds of onboard video, work out which circuit it is, where on the lap the car is, and the path it drove.">
+<link rel="canonical" href="https://lakshin10.github.io/projects/f1/">
+<meta property="og:title" content="Finding a Formula 1 car from its onboard video | Lakshin Nagpal">
+<meta property="og:description" content="Given 5 to 15 seconds of onboard video, work out which circuit it is, where on the lap the car is, and the path it drove.">
+<meta property="og:image" content="https://lakshin10.github.io/assets/share.jpg">
+<meta property="og:url" content="https://lakshin10.github.io/projects/f1/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e4e8e7">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top flow"><div class="wrap"><a href="../../">Lakshin Nagpal</a><nav aria-label="Main"><a href="../../#projects">Projects</a><a href="../../#about">About</a><a href="../../#experience">Experience</a><a href="../../#contact">Contact</a></nav></div></header>
+<main id="main"><div class="wrap art">
+<h1>Finding a Formula 1 car from its onboard video</h1>
+<p class="lead">The camera is bolted to a car that never moves in the picture, and three of the circuits come with no labels at all. The best speed sensor turned out to be the microphone.</p>
+<dl class="facts"><div><dt>Course</dt><dd>Computer Vision, NYU (Kaggle)</dd></div><div><dt>When</dt><dd>December 2026</dd></div><div><dt>Team</dt><dd><a href="https://achintk27.github.io/portfolio/">Achint Kiran</a> and me</dd></div><div><dt>Private score</dt><dd>0.89924</dd></div></dl>
+<p style="margin-bottom:34px"><a class="btn main" href="https://github.com/Lakshin10/f1-onboard-localization">Code on GitHub</a></p>
+<div class="demo" data-demo="f1"></div>
+<p class="cap">Hold the button to accelerate. The white dots are the speed worked out from the engine note alone, the same clue our model learned to use. The sound here is synthetic.</p>
+<div class="body">
+<h2>The problem</h2>
+<p>There are 15,240 labelled clips from 20 circuits, but the test set covers 23. The car, halo and helmet fill about half of every frame and stay still, which fools standard motion estimation into thinking the camera barely turns.</p>
+<h2>How it works</h2>
+<ol>
+<li><b>Recognise the place.</b> DINOv2 is fine-tuned on the scenery above the car, so a corner looks alike across sessions, weather and teams.</li>
+<li><b>Measure the motion.</b> A small 1-D network reads optical flow and engine sound, and predicts turning rate and speed.</li>
+<li><b>Known circuits.</b> The clip is aligned as a sequence against labelled frames, not matched frame by frame.</li>
+<li><b>Unknown circuits.</b> Clips are grouped by appearance. Each group is named by matching its turns to the track maps, then clips are aligned against each other.</li>
+<li><b>Shared frames.</b> Clips cut from the same lap contain identical frames, which gives positions to within metres where it applies.</li>
+</ol>
+<figure class="wide"><a href="../../assets/f1-pipeline.webp"><img src="../../assets/f1-pipeline.webp" alt="Pipeline diagram from video and audio to circuit, position and path" loading="lazy"></a>
+<figcaption>The full pipeline, with separate routes for circuits with and without labels.</figcaption></figure>
+<h2>The engine is a speedometer</h2>
+<p>Pitch rises with speed inside one gear and drops at each upshift. Adding sound cut the distance error from 4.1% to 2.4% on known circuits, and from 7.6% to 3.7% on circuits the model had never seen.</p>
+<figure class="wide"><a href="../../assets/f1-audio.webp"><img src="../../assets/f1-audio.webp" alt="Spectrogram of engine pitch with the true speed drawn over it" loading="lazy"></a>
+<figcaption>A real clip from Qatar. The bright ridges are engine pitch, and the cyan line is the true speed.</figcaption></figure>
+<h2>Results</h2>
+<h3>Public score as each part was added</h3>
+<div class="bars">
+<div><span>Classical baseline</span><i style="--v:0.028"></i><b>0.028</b></div>
+<div><span>Frozen DINOv2 retrieval</span><i style="--v:0.617"></i><b>0.617</b></div>
+<div><span>Separate route for unknown circuits</span><i style="--v:0.754"></i><b>0.754</b></div>
+<div><span>Clustering and learned turning rate</span><i style="--v:0.819"></i><b>0.819</b></div>
+<div><span>Fine-tuned descriptor and engine sound</span><i style="--v:0.859"></i><b>0.859</b></div>
+<div><span>Better routing and alignment</span><i style="--v:0.895"></i><b>0.895</b></div>
+<div class="top-v"><span>Shared frames, wider scale search</span><i style="--v:0.902"></i><b>0.902</b></div>
+</div>
+<h3>Known circuits, on held-out sessions</h3>
+<div class="tbl"><table>
+<thead><tr><th>Method</th><th class="n">Score</th><th class="n">Start error</th><th class="n">Distance error</th></tr></thead>
+<tbody>
+<tr><td>Retrieval only</td><td class="n">0.831</td><td class="n">6.7 m</td><td class="n">12.4 m</td></tr>
+<tr><td>With sequence alignment</td><td class="n"><b>0.862</b></td><td class="n">6.0 m</td><td class="n">9.1 m</td></tr>
+</tbody></table></div>
+<figure class="wide"><a href="../../assets/f1-alignment.webp"><img src="../../assets/f1-alignment.webp" alt="Six track sections comparing true, retrieved and aligned positions" loading="lazy"></a>
+<figcaption>Grey line: the circuit. Black: the true clip. Grey cross: start from retrieval. Blue: start and path after alignment.</figcaption></figure>
+<h3>Unknown circuits</h3>
+<p>We simulated these by removing Hungary, Canada and Austria from training. The first four rows are plain averages and the last two are weighted towards the test set, so the two groups are not directly comparable.</p>
+<div class="tbl"><table>
+<thead><tr><th>Method</th><th class="n">Score</th></tr></thead>
+<tbody>
+<tr><td>Matching turns, gradient-boosted turning rate</td><td class="n">0.730</td></tr>
+<tr><td>Small network for turning rate</td><td class="n">0.804</td></tr>
+<tr><td>Three networks averaged</td><td class="n">0.808</td></tr>
+<tr><td>Engine sound added</td><td class="n">0.832</td></tr>
+<tr><td>Clips aligned against each other (weighted)</td><td class="n">0.872</td></tr>
+<tr><td>Self-training and same-lap agreement (weighted)</td><td class="n"><b>0.887</b></td></tr>
+</tbody></table></div>
+<h2>What did not work</h2>
+<div class="tbl"><table>
+<thead><tr><th>Idea</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Depth Anything 3 camera poses</td><td>30° median heading error, against 6.2° for our small network</td></tr>
+<tr><td>Essential-matrix turning rate</td><td>Almost unrelated to the truth (correlation 0.15)</td></tr>
+<tr><td>A larger DINOv2</td><td>Recall@1 of 0.883, against 0.895</td></tr>
+<tr><td>Fine-tuned descriptor for grouping unknown circuits</td><td>90% of clips named correctly, against 99.7% frozen</td></tr>
+<tr><td>Dynamic time warping against other laps</td><td>No gain</td></tr>
+<tr><td>Speed model that knows the team</td><td>Flat on validation, −0.0024 on the leaderboard</td></tr>
+</tbody></table></div>
+<h2>What I learned</h2>
+<ul>
+<li><b>How you validate matters more than which model you use.</b> A random split put clips from one session on both sides and promised gains two to three times too large. Holding out whole sessions and whole circuits fixed that.</li>
+<li><b>Sequences beat single frames.</b> Aligning a whole clip was one of our largest late gains.</li>
+</ul>
+<h2>Who did what</h2>
+<p>I built the route for unknown circuits, the sound features and speed models, and ran the experiments on NYU’s cluster. Achint built the route for known circuits, the shared-frame matching, the validation splits and the leaderboard analysis.</p>
+<h2>Credits</h2>
+<p>DINOv2 (Oquab et al., 2024), OpenCV’s DIS optical flow, and ideas from SeqSLAM (Milford and Wyeth, 2012). Claude wrote most of the code from our descriptions. We ran every job, chose what to submit and checked the numbers.</p>
+</div>
+<div class="next"><a href="../../#projects">All projects</a><a href="../nycguessr/">Next: NYCGuessr: where in New York is this?</a></div>
+</div></main>
+<footer><div class="wrap"><span>Lakshin Nagpal, New York</span><span>The demos run in your browser on made-up data. <a href="https://github.com/Lakshin10/Lakshin10.github.io">Source of this site</a></span></div></footer>
+</body>
+</html>
