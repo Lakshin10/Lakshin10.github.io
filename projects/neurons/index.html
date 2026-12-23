@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding the same neurons in living and sliced brain tissue | Lakshin Nagpal</title>
+<meta name="description" content="One image shows a living mouse brain. The other shows a thin stained slice of the same brain. Find the cells that are the same.">
+<link rel="canonical" href="https://lakshin10.github.io/projects/neurons/">
+<meta property="og:title" content="Finding the same neurons in living and sliced brain tissue | Lakshin Nagpal">
+<meta property="og:description" content="One image shows a living mouse brain. The other shows a thin stained slice of the same brain. Find the cells that are the same.">
+<meta property="og:image" content="https://lakshin10.github.io/assets/share.jpg">
+<meta property="og:url" content="https://lakshin10.github.io/projects/neurons/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e4e8e7">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top flow"><div class="wrap"><a href="../../">Lakshin Nagpal</a><nav aria-label="Main"><a href="../../#projects">Projects</a><a href="../../#about">About</a><a href="../../#experience">Experience</a><a href="../../#contact">Contact</a></nav></div></header>
+<main id="main"><div class="wrap art">
+<h1>Finding the same neurons in living and sliced brain tissue</h1>
+<p class="lead">The tissue shrinks, bends and changes appearance between the two images, and most cells have no partner at all. Appearance was a dead end. Geometry worked.</p>
+<dl class="facts"><div><dt>Course</dt><dd>Computer Vision, NYU (Kaggle)</dd></div><div><dt>When</dt><dd>September to October 2026</dd></div><div><dt>Team</dt><dd><a href="https://achintk27.github.io/portfolio/">Achint Kiran</a> and me</dd></div><div><dt>Public score</dt><dd>0.45213</dd></div></dl>
+<p style="margin-bottom:34px"><a class="btn main" href="https://github.com/Lakshin10/neuron-segmentation-matching">Code on GitHub</a></p>
+<div class="demo" data-demo="neurons"></div>
+<p class="cap">Drag and rotate the blue cells until they land on the orange ones, or let the vote find it. Every pair of cells votes for a position, and only the true alignment makes the votes pile up.</p>
+<div class="body">
+<h2>The problem</h2>
+<p>A pair only counts if both cells are outlined accurately (IoU above 0.75) and really are the same neuron. So weak outlines limit matching, even when the matching itself is perfect.</p>
+<h2>The test that changed our approach</h2>
+<p>Using the training labels, we asked: if we knew the best alignment, how many partners would land close together? One affine map per region puts 86% of them within 5 pixels. So we could match by position alone.</p>
+<figure class="wide"><a href="../../assets/neurons-oracle.webp"><img src="../../assets/neurons-oracle.webp" alt="Charts showing how many true partners land within 5 and 10 pixels, and rotation and scale per mouse" loading="lazy"></a>
+<figcaption>Left: share of true partners close together under the best map. Right: regions from one mouse tend to share a similar rotation and scale.</figcaption></figure>
+<h2>How it works</h2>
+<ol>
+<li><b>Outline the cells.</b> Cellpose-SAM is fine-tuned separately for each image type. Four models vote on the sliced tissue, and a cell stays if at least three find it.</li>
+<li><b>Matcher A.</b> It tries many rotations and scales, compares maps of cell density, then refines the best ones.</li>
+<li><b>Matcher B.</b> It keeps the map’s shape fixed and lets every pair of cells vote for a position. That is the demo above.</li>
+<li><b>Agree across the mouse.</b> Regions of one mouse should have similar alignments, so weak ones are searched again near the agreed value.</li>
+<li><b>Bend locally.</b> A smooth local correction follows the bending that one map misses.</li>
+</ol>
+<h2>Results</h2>
+<h3>Public score as each part was added</h3>
+<div class="bars">
+<div><span>U-Net baseline</span><i style="--v:0.477"></i><b>0.239</b></div>
+<div><span>Comparing appearance (NeuroBridge)</span><i style="--v:0.390"></i><b>0.195</b></div>
+<div><span>Cellpose-SAM and geometry</span><i style="--v:0.834"></i><b>0.417</b></div>
+<div><span>Four models voting</span><i style="--v:0.860"></i><b>0.430</b></div>
+<div><span>Local bending</span><i style="--v:0.868"></i><b>0.434</b></div>
+<div class="top-v"><span>Three more regions, smoother bending</span><i style="--v:0.904"></i><b>0.452</b></div>
+</div>
+<p>We chose the rule for those last three regions after seeing public scores, so it is not independently validated.</p>
+<h3>On the validation mouse</h3>
+<div class="tbl"><table>
+<thead><tr><th>Setup</th><th class="n">Score</th><th class="n">Matching F1</th></tr></thead>
+<tbody>
+<tr><td>One model for sliced tissue</td><td class="n">0.536</td><td class="n">0.482</td></tr>
+<tr><td>Four models voting</td><td class="n">0.547</td><td class="n">0.497</td></tr>
+<tr><td>With local bending</td><td class="n"><b>0.552</b></td><td class="n"><b>0.507</b></td></tr>
+</tbody></table></div>
+<figure class="wide"><a href="../../assets/neurons-refine.webp"><img src="../../assets/neurons-refine.webp" alt="Charts of score against pairing radius, and the effect of adding single regions" loading="lazy"></a>
+<figcaption>Left: the score peaks at a pairing radius of 8 pixels. Right: added regions that agreed with their mouse helped or changed nothing. The ones that disagreed hurt or changed nothing.</figcaption></figure>
+<h2>What did not work</h2>
+<div class="tbl"><table>
+<thead><tr><th>Idea</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Comparing appearance with NeuroBridge</td><td>Found the right cell about 1% of the time</td></tr>
+<tr><td>DINOv2 and DINOv3 features</td><td>Aligned 1 of 46 regions</td></tr>
+<tr><td>RoMa dense matching</td><td>Aligned 2 of 46 regions</td></tr>
+<tr><td>Wider search</td><td>0.384, because more chance alignments got through</td></tr>
+<tr><td>Looser cut-offs</td><td>0.38 to 0.40, for the same reason</td></tr>
+<tr><td>Test-time augmentation</td><td>+0.004 on validation, −0.008 on the leaderboard</td></tr>
+</tbody></table></div>
+<h2>What I learned</h2>
+<ul>
+<li><b>Ask what is possible before building.</b> Testing the best possible alignment showed that position was enough, and pointed the whole project in that direction.</li>
+<li><b>One validation mouse is not enough.</b> Two ideas that helped on it hurt on the leaderboard.</li>
+</ul>
+<h2>Who did what</h2>
+<p>I led the outlines for sliced tissue, including the voting, and in matching I led matcher A, the per-mouse agreement and the local bending. Achint led the outlines for living tissue, matcher B, combining the matchers and the learned verifier.</p>
+<h2>Credits</h2>
+<p>Cellpose-SAM (Pachitariu et al., 2025) and NeuroBridge (Brainsmatics, 2025). ChatGPT, Codex and Claude helped explain methods, write and test code, and draft the write-up. We ran every job and decided what to submit.</p>
+</div>
+<div class="next"><a href="../../#projects">All projects</a><a href="../penalty/">Next: Predicting a penalty before the ball is struck</a></div>
+</div></main>
+<footer><div class="wrap"><span>Lakshin Nagpal, New York</span><span>The demos run in your browser on made-up data. <a href="https://github.com/Lakshin10/Lakshin10.github.io">Source of this site</a></span></div></footer>
+</body>
+</html>
